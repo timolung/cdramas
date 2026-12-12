@@ -1,0 +1,53 @@
+@import "tailwindcss";
+@import "./design-tokens.dark.css";
+
+@theme {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-raised: var(--surface-raised);
+  --color-border: var(--border);
+  --color-border-hover: var(--border-hover);
+  --color-text: var(--text);
+  --color-text-muted: var(--text-muted);
+  --color-text-dim: var(--text-dim);
+
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-active: var(--accent-active);
+  --color-accent-bg: var(--accent-bg);
+  --color-accent-border: var(--accent-border);
+  --color-accent-fg: var(--accent-fg);
+
+  --color-warn: var(--warn);
+  --color-info: var(--info);
+  --color-highlight: var(--highlight);
+
+  --font-sans: var(--font-sans);
+  --font-display: var(--font-display);
+  --font-zh:
+    "Noto Sans SC", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei",
+    sans-serif;
+
+  --radius-sm: var(--radius-sm);
+  --radius-md: var(--radius-md);
+  --radius-lg: var(--radius-lg);
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+:root {
+  --header-h: 3.75rem;
+}
+
+body {
+  @apply bg-bg text-text antialiased font-sans;
+}
+
+.zh {
+  font-family: var(--font-zh);
+  font-feature-settings: "ss01" on;
+}
