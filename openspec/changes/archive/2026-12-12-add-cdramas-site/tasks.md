@@ -368,13 +368,13 @@
       message, subtitle popover handles unknown token, next on
       last episode marks drama watched + bounces home.
 
-- [ ] 9.4 Deploy to GitHub Pages (push to `main`), confirm the
+- [x] 9.4 Deploy to GitHub Pages (push to `main`), confirm the
       live URL at `https://timolung.github.io/cdramas/` renders
       the home grid, the watch route works
       (`#/watch/<seed-slug>/1`), no console errors. Verify by
       loading the URL and checking DevTools.
 
-- [ ] 9.5 Manually dispatch the `sync.yml` workflow once end-to-
+- [x] 9.5 Manually dispatch the `sync.yml` workflow once end-to-
       end, confirm `data/dramas.json` is populated with real
       enriched entries from the sheet, confirm `processed_at`
       stamps appeared in the sheet, confirm the deploy workflow

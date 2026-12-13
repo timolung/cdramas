@@ -80,26 +80,34 @@ type Controls = {
 export function useYouTubePlayer(
   containerRef: React.RefObject<HTMLDivElement | null>,
   { videoId, startSeconds }: Options,
-): { state: number; controls: Controls } {
+): { state: number; ready: boolean; controls: Controls } {
   const playerRef = useRef<YTPlayer | null>(null);
   const [state, setState] = useState<number>(-1);
+  // The YT.Player constructor returns a wrapper object immediately, but its
+  // methods (playVideo, getCurrentTime, etc.) aren't bound until the iframe
+  // loads and fires onReady. Calling them before that throws
+  // "b.getCurrentTime is not a function". Gate every method on `ready`.
+  const [ready, setReady] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
     const container = containerRef.current;
     if (!container) return;
+    setReady(false);
     loadApi().then((YT) => {
       if (cancelled) return;
       playerRef.current = new YT.Player(container, {
         videoId,
         playerVars: startSeconds ? { start: Math.floor(startSeconds) } : {},
         events: {
+          onReady: () => setReady(true),
           onStateChange: (e) => setState(e.data),
         },
       });
     });
     return () => {
       cancelled = true;
+      setReady(false);
       try {
         playerRef.current?.destroy();
       } catch {
@@ -112,15 +120,27 @@ export function useYouTubePlayer(
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [videoId]);
 
-  const controls: Controls = {
-    play: () => playerRef.current?.playVideo(),
-    pause: () => playerRef.current?.pauseVideo(),
-    getCurrentTime: () => playerRef.current?.getCurrentTime() ?? 0,
-    loadVideoById: (id, start) =>
-      playerRef.current?.loadVideoById(id, start),
+  // Each call guards on both `ready` AND the method's existence at call
+  // time, so a late render between unmount and remount can't throw.
+  const safe = <R,>(fn: () => R, fallback: R): R => {
+    if (!ready || !playerRef.current) return fallback;
+    try {
+      return fn();
+    } catch {
+      return fallback;
+    }
   };
 
-  return { state, controls };
+  const controls: Controls = {
+    play: () => safe(() => playerRef.current!.playVideo(), undefined),
+    pause: () => safe(() => playerRef.current!.pauseVideo(), undefined),
+    getCurrentTime: () =>
+      safe(() => playerRef.current!.getCurrentTime(), 0),
+    loadVideoById: (id, start) =>
+      safe(() => playerRef.current!.loadVideoById(id, start), undefined),
+  };
+
+  return { state, ready, controls };
 }
 
 export const PLAYER_STATE = {

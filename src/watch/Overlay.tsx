@@ -9,7 +9,7 @@ type Props = {
   isWatched: boolean;
 };
 
-const IDLE_MS = 1200;
+const IDLE_MS = 1800;
 
 export function Overlay({
   onPrev,
@@ -28,17 +28,23 @@ export function Overlay({
     timerRef.current = window.setTimeout(() => setVisible(false), IDLE_MS);
   }, []);
 
+  // Listen on the document for mousemove. Once the YouTube iframe captures
+  // pointer events during playback, listeners attached to the overlay div
+  // itself never fire again. The document-level listener still receives
+  // events whenever the cursor moves outside the iframe or crosses its
+  // boundary — which is every realistic user interaction with controls.
   useEffect(() => {
     bump();
+    const onMove = () => bump();
+    document.addEventListener("mousemove", onMove);
     return () => {
+      document.removeEventListener("mousemove", onMove);
       if (timerRef.current !== null) window.clearTimeout(timerRef.current);
     };
   }, [bump]);
 
   return (
     <div
-      onMouseMove={bump}
-      onPointerMove={bump}
       className="absolute inset-0 z-10 flex items-end justify-between gap-3 p-4 transition-opacity duration-[var(--duration-base)]"
       style={{ opacity: visible ? 1 : 0, pointerEvents: visible ? "auto" : "none" }}
     >

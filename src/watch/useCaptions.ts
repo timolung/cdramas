@@ -13,37 +13,54 @@ export type Cue = { startMs: number; endMs: number; text: string };
 
 const LANG_CANDIDATES = ["zh-Hans", "zh-CN", "zh"];
 
+async function fetchOneTrack(
+  videoId: string,
+  lang: string,
+  asr: boolean,
+): Promise<Cue[]> {
+  try {
+    const url =
+      `https://www.youtube.com/api/timedtext?v=${encodeURIComponent(videoId)}` +
+      `&lang=${lang}&fmt=json3${asr ? "&kind=asr" : ""}`;
+    const resp = await fetch(url);
+    if (!resp.ok) return [];
+    const text = await resp.text();
+    if (!text) return [];
+    const parsed = JSON.parse(text) as {
+      events?: {
+        tStartMs: number;
+        dDurationMs?: number;
+        segs?: { utf8: string }[];
+      }[];
+    };
+    const events = parsed.events ?? [];
+    const cues: Cue[] = [];
+    for (const ev of events) {
+      if (!ev.segs) continue;
+      const line = ev.segs.map((s) => s.utf8).join("").replace(/\n/g, " ").trim();
+      if (!line) continue;
+      cues.push({
+        startMs: ev.tStartMs,
+        endMs: ev.tStartMs + (ev.dDurationMs ?? 0),
+        text: line,
+      });
+    }
+    return cues;
+  } catch {
+    return [];
+  }
+}
+
+// For each candidate language, try the manual-caption track first; fall back
+// to YouTube's auto-generated (ASR) track with `&kind=asr`. Most cdrama
+// uploads only have the ASR track, so without this fallback the subtitle
+// overlay renders nothing.
 async function fetchCueList(videoId: string): Promise<Cue[]> {
   for (const lang of LANG_CANDIDATES) {
-    try {
-      const url = `https://www.youtube.com/api/timedtext?v=${encodeURIComponent(videoId)}&lang=${lang}&fmt=json3`;
-      const resp = await fetch(url);
-      if (!resp.ok) continue;
-      const text = await resp.text();
-      if (!text) continue;
-      const parsed = JSON.parse(text) as {
-        events?: {
-          tStartMs: number;
-          dDurationMs?: number;
-          segs?: { utf8: string }[];
-        }[];
-      };
-      const events = parsed.events ?? [];
-      const cues: Cue[] = [];
-      for (const ev of events) {
-        if (!ev.segs) continue;
-        const line = ev.segs.map((s) => s.utf8).join("").replace(/\n/g, " ").trim();
-        if (!line) continue;
-        cues.push({
-          startMs: ev.tStartMs,
-          endMs: ev.tStartMs + (ev.dDurationMs ?? 0),
-          text: line,
-        });
-      }
-      if (cues.length > 0) return cues;
-    } catch {
-      /* try next candidate */
-    }
+    const manual = await fetchOneTrack(videoId, lang, false);
+    if (manual.length > 0) return manual;
+    const asr = await fetchOneTrack(videoId, lang, true);
+    if (asr.length > 0) return asr;
   }
   return [];
 }

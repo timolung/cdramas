@@ -40,11 +40,13 @@ export function useWritePassword() {
       if (!password) {
         password = await promptPassword("first-write");
         if (!password) return null;
+        // Cache immediately on submit so a failed write (network, 500, etc.)
+        // doesn't make us re-prompt forever. The 401 branch below clears the
+        // cache when the server actually rejects the password.
+        setCachedPassword(password);
       }
       try {
-        const result = await write(password);
-        setCachedPassword(password);
-        return result;
+        return await write(password);
       } catch (err) {
         if (err instanceof WriteUnauthorizedError) {
           clearCachedPassword();
@@ -53,9 +55,8 @@ export function useWritePassword() {
             "That password didn't match.",
           );
           if (!retry) return null;
-          const result = await write(retry);
           setCachedPassword(retry);
-          return result;
+          return await write(retry);
         }
         if (err instanceof WriteLockedOutError) {
           setError("Too many bad attempts. Try again in 15 minutes.");
