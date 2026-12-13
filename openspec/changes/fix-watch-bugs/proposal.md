@@ -9,9 +9,17 @@ capability, so this change carries no spec deltas.
 - **Write password keeps re-prompting.** The modal never remembers
   the password reliably — the owner retypes it on every write
   attempt. Breaks the `drama-sheet-sync` "Password caching" contract.
-- **Overlay controls vanish after clicking play.** Prev / next /
-  mark-watched disappear and never come back without a page reload.
-  Breaks the `drama-watch` "Overlay appears" contract.
+- **Overlay controls are unreachable (two sides of the same bug).**
+  (a) After play, the overlay fades and never comes back because
+  its mousemove listener sits on a div the iframe captures from.
+  (b) While the overlay IS visible, its full-`inset-0` positioning
+  with `pointer-events: auto` blocks every click in the player
+  area — including YouTube's own play button. Both parts of the
+  spec's "Overlay appears" and "no previous" scenarios require a
+  working overlay that *also* lets the underlying player handle
+  its own clicks. Fix the listener AND anchor the overlay to a
+  top strip only. Fold the subtitle-offset control into the same
+  strip so our custom chrome is a single surface.
 - **`b.getCurrentTime is not a function` crash on load.** The watch
   screen sometimes throws during the YouTube player's startup
   window, before `onReady` has fired. The generic ErrorBoundary then
@@ -30,11 +38,17 @@ capability, so this change carries no spec deltas.
   `localStorage` **immediately when the modal is submitted**, not
   only after the subsequent network write succeeds. Clear + re-prompt
   behavior on 401 stays as-is.
-- `src/watch/Overlay.tsx` — stop relying on the overlay div's own
-  pointer listener. Listen to `mousemove` on a wrapper that sits
-  outside the YouTube iframe's event-capture region (or on
-  `document` while Watch is mounted), so pointer motion during
-  playback re-reveals the overlay every time.
+- `src/watch/Overlay.tsx` — anchor to the top strip of the
+  player (`inset-x-0 top-0` so clicks in the player center pass
+  through), listen on `document` for mousemove, fold subtitle
+  offset into the overlay, re-layout as `[Prev] [Watched +
+  Offset] [Next]`.
+- `src/ui/Layout.tsx` + `src/watch/Watch.tsx` — on the `/watch/`
+  route, make the nav bar fixed + auto-hide on idle (same
+  reveal-on-mousemove behavior as the overlay), break the watch
+  route out of the `max-w-5xl` wrapper so the video fills viewport
+  width, and drop the title / episode-title / offset strip below
+  the video (YT already shows drama metadata on the player).
 - `src/watch/useYouTubePlayer.ts` — track a `ready` state flipped
   true inside the YT `onReady` event. Gate `play`, `pause`,
   `getCurrentTime`, `loadVideoById` behind `ready` so pre-ready

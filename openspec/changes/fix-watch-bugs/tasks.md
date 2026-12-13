@@ -13,15 +13,34 @@
 
 ## 2. Fix overlay disappearance
 
-- [ ] 2.1 In `src/watch/Overlay.tsx`, remove the `onMouseMove` /
-      `onPointerMove` handlers from the overlay div. Add a
-      component-scoped effect that attaches a `mousemove` listener
-      to the window (or to the player wrapper via a ref passed
-      down from `Watch.tsx`). Each mousemove `bump`s the visibility
-      timer. Clean up on unmount. Verify by: load the deployed
-      watch screen, click play, wait past the idle interval,
-      wiggle the mouse — overlay MUST re-appear every time the
-      cursor moves.
+- [ ] 2.1 In `src/watch/Overlay.tsx`: (a) move the mousemove
+      listener from the overlay div to `document` so it fires
+      through the iframe's event capture, (b) anchor the overlay
+      to the TOP of the player (`inset-x-0 top-0`, not `inset-0`)
+      so clicks in the center of the player reach YouTube's own
+      controls (play button, fullscreen, etc.), (c) fold the
+      subtitle-offset control into the overlay next to the
+      Mark-Watched button — the top strip is the single surface
+      for our custom controls. Verify by: load the deployed watch
+      screen, click the YT play button (must now work), wait past
+      the idle interval, wiggle the mouse → overlay re-appears
+      every time; also confirm the offset control is in the top
+      strip, not under the video.
+
+- [ ] 2.2 Make the watch route immersive. In `src/ui/Layout.tsx`,
+      detect the `/watch/` pathname via `useLocation`; when there,
+      render the nav bar as a fixed-position top chrome that
+      fades in on document mousemove and fades out after an idle
+      interval (same 1800ms the overlay uses). The video below
+      must NOT reflow when the nav shows/hides. Also break the
+      watch route out of the `max-w-5xl` + `px-4 py-6` wrapper so
+      the video fills the viewport width. In `src/watch/Watch.tsx`,
+      remove the drama-title + episode-title + separate
+      `OffsetControl` block below the player (duplicate of what
+      YouTube already shows; offset now lives in the overlay).
+      Verify by: load deployed `/watch/:slug/:episode`, nav bar
+      is hidden until mouse moves, video is wider than before,
+      no title/description/offset strip under the video.
 
 ## 3. Fix getCurrentTime crash + generic error copy
 

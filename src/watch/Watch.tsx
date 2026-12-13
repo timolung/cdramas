@@ -5,7 +5,6 @@ import { useSync } from "../data/useSync.ts";
 import type { Drama } from "../data/types.ts";
 import { Overlay } from "./Overlay.tsx";
 import { SubtitleOverlay } from "./SubtitleOverlay.tsx";
-import { OffsetControl } from "./OffsetControl.tsx";
 import { useYouTubePlayer, PLAYER_STATE } from "./useYouTubePlayer.ts";
 import { useCaptions } from "./useCaptions.ts";
 import { useResume } from "./useResume.ts";
@@ -142,37 +141,20 @@ export function Watch() {
   const line = activeCaption(timeMs, offset * 1000)?.text ?? "";
 
   return (
-    <div className="flex flex-col gap-3">
-      <div className="relative aspect-video overflow-hidden rounded-lg border border-border bg-black">
-        <div ref={containerRef} className="h-full w-full" />
-        {line ? <SubtitleOverlay line={line} /> : null}
-        <Overlay
-          onPrev={onPrev}
-          onNext={onNext}
-          onToggleWatched={onToggleWatched}
-          hasPrev={hasPrev}
-          hasNext={hasNext}
-          isWatched={ep.state === "watched"}
-        />
-      </div>
-      <div className="flex items-center justify-between gap-4">
-        <div className="min-w-0">
-          <h1 className="zh truncate font-display text-xl text-text">
-            {latestDrama!.title}
-            <span className="ml-2 text-text-muted">
-              · Episode {ep.index}
-            </span>
-          </h1>
-          {ep.title ? (
-            <p className="truncate text-sm text-text-dim">{ep.title}</p>
-          ) : null}
-        </div>
-        <OffsetControl
-          value={offset}
-          onChange={onChangeOffset}
-          onCommit={onCommitOffset}
-        />
-      </div>
+    <div className="relative mx-auto aspect-video max-h-[calc(100vh-2rem)] w-full max-w-[1920px] overflow-hidden bg-black">
+      <div ref={containerRef} className="h-full w-full" />
+      {line ? <SubtitleOverlay line={line} /> : null}
+      <Overlay
+        onPrev={onPrev}
+        onNext={onNext}
+        onToggleWatched={onToggleWatched}
+        hasPrev={hasPrev}
+        hasNext={hasNext}
+        isWatched={ep.state === "watched"}
+        subtitleOffset={offset}
+        onChangeOffset={onChangeOffset}
+        onCommitOffset={onCommitOffset}
+      />
     </div>
   );
 }
