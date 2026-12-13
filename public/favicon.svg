@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <linearGradient id="paper" x1="32" y1="16" x2="32" y2="40" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#eff4ee"/>
+      <stop offset="1" stop-color="#9bb89a"/>
+    </linearGradient>
+  </defs>
+  <!-- fan paper -->
+  <path d="M8 40 A24 24 0 0 1 56 40 Z"
+        fill="url(#paper)"
+        stroke="#2a3a2d" stroke-width="2.2" stroke-linejoin="round"/>
+  <!-- ribs -->
+  <g stroke="#415044" stroke-width="1.6" stroke-linecap="round" fill="none">
+    <line x1="32" y1="40" x2="11.22" y2="28"/>
+    <line x1="32" y1="40" x2="20" y2="19.22"/>
+    <line x1="32" y1="40" x2="32" y2="16"/>
+    <line x1="32" y1="40" x2="44" y2="19.22"/>
+    <line x1="32" y1="40" x2="52.78" y2="28"/>
+  </g>
+  <!-- blossom -->
+  <circle cx="32" cy="23.5" r="2.6" fill="#b38089"/>
+  <circle cx="32" cy="23.5" r="1" fill="#eff4ee"/>
+  <!-- pivot -->
+  <circle cx="32" cy="40" r="3" fill="#2a3a2d"/>
+  <!-- tassel loop -->
+  <path d="M30 42 Q32 52 34 42" fill="none" stroke="#b38089" stroke-width="1.8" stroke-linecap="round"/>
+</svg>
